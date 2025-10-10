@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointment Status | Paradox Hospitals</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Your existing CSS is perfect and unchanged */
+        :root { --primary-color: #201a4e; --primary-light: #8b60ed; --secondary-color: #f3f4f6; --text-dark: #1e293b; --text-light: #64748b; --background-light: #ffffff; --border-color: #e2e8f0; --success-color: #16a34a; --font-family: 'Poppins', 'Segoe UI', sans-serif; --shadow: 0 4px 20px rgba(0, 0, 0, 0.07); }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: var(--font-family); }
+        body { background-color: #f9fafc; color: var(--text-dark); line-height: 1.6; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .header { display: flex; justify-content: space-between; align-items: center; background: linear-gradient(to left, #8b60ed, #c3adf8); padding: 20px 60px; }
+        .logo img { height: 140px; width: 250px; }
+        nav a { text-decoration: none; }
+        .sub-nav { background-color: var(--background-light); box-shadow: 0 2px 10px rgba(0,0,0,0.05); padding: 15px 0; position: sticky; top: 0; z-index: 1000; }
+        .sub-nav .container { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 30px; }
+        .sub-nav a { color: var(--text-dark); font-weight: 600; padding: 8px 12px; border-radius: 6px; transition: all 0.3s ease; }
+        .sub-nav a:hover, .sub-nav a.active { background-color: var(--primary-color); color: white; }
+        #logout-btn { background-color: var(--primary-color); padding: 10px 20px; border-radius: 6px; font-weight: bold; color: #fff; border: none; cursor: pointer; transition: 0.3s ease; }
+        #logout-btn:hover { background-color: #3a2d80; }
+        .status-card { background: var(--background-light); max-width: 800px; margin: 40px auto; padding: 40px; border-radius: 12px; box-shadow: var(--shadow); }
+        .appointment-summary { display: flex; align-items: center; gap: 20px; padding-bottom: 30px; margin-bottom: 30px; border-bottom: 1px solid var(--border-color); }
+        .appointment-summary img { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; }
+        .appointment-summary h3 { font-size: 24px; color: var(--primary-color); }
+        .analytics-section h4 { font-size: 20px; text-align: center; margin-bottom: 20px; color: var(--text-dark); }
+        .analytics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px; text-align: center; }
+        .analytic-item { background-color: var(--secondary-color); padding: 20px; border-radius: 8px; }
+        .analytic-item .label { font-size: 14px; color: var(--text-light); margin-bottom: 8px; }
+        .analytic-item .value { font-size: 28px; font-weight: 700; color: var(--primary-color); }
+        .future-appointment-message { text-align: center; font-size: 18px; font-weight: 600; color: var(--text-dark); padding: 20px; background-color: #f8f9fa; border: 1px solid var(--border-color); border-radius: 8px; line-height: 1.5; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo"><a href="home.html"><img src="paradox-logo.png" alt="Paradox Logo"></a></div>
+        <div class="user-nav"><button id="logout-btn">Log Out</button></div>
+    </header>
+    <nav class="sub-nav">
+        <div class="container">
+            <a href="home.html">Main Page</a>
+            <a href="hospital.html">Home</a>
+            <a href="book.html">Book Appointment</a>
+            <a href="blueprint.html">Hospital Blue Print</a>
+            <a href="select-doctor-video.html">Book Video Consultancy</a>
+            <a href="food.html">Order Food</a>
+            <a href="profile.html" class="active">My Profile</a>
+        </div>
+    </nav>
+    <main class="container">
+        <div class="status-card" id="status-card"></div>
+    </main>
+    <footer class="footer"><p>&copy; 2025 Paradox Hospitals. All rights reserved.</p></footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('logout-btn').addEventListener('click', function () { sessionStorage.clear(); window.location.href = 'signin.html'; });
+
+            const statusCard = document.getElementById('status-card');
+            const appointmentData = JSON.parse(sessionStorage.getItem('selectedAppointment'));
+
+            if (!appointmentData) {
+                statusCard.innerHTML = `<p style="text-align:center;">No appointment selected. <a href="profile.html">Go back to your profile</a> to select one.</p>`;
+                return;
+            }
+
+            const appointmentDate = appointmentData.date;
+            const userToken = parseInt(appointmentData.token);
+            const today = new Date();
+            const d = String(today.getDate()).padStart(2, '0');
+            const m = String(today.getMonth() + 1).padStart(2, '0');
+            const y = today.getFullYear();
+            const todayFormatted = `${d}-${m}-${y}`;
+            
+            let analyticsHTML = '';
+            let estimatedWaitMinutes = 0;
+
+            if (appointmentDate === todayFormatted) {
+                const currentServingToken = 2; 
+                const peopleAhead = Math.max(0, userToken - currentServingToken - 1);
+                estimatedWaitMinutes = 10;
+
+                analyticsHTML = `
+                    <div class="analytics-section">
+                        <h4>Live Queue Status</h4>
+                        <div class="analytics-grid">
+                            <div class="analytic-item">
+                                <div class="label">Your Token</div>
+                                <div class="value">#${userToken}</div>
+                            </div>
+                            <div class="analytic-item">
+                                <div class="label">Current Token</div>
+                                <div class="value">#${currentServingToken}</div>
+                            </div>
+                            <div class="analytic-item">
+                                <div class="label">People Before You</div>
+                                <div class="value">${peopleAhead}</div>
+                            </div>
+                             <div class="analytic-item">
+                                <div class="label">Estimated Wait Time</div>
+                                <div class="value" id="countdown-timer">--:--</div>
+                            </div>
+                        </div>
+                    </div>`;
+
+            } else {
+                analyticsHTML = `<div class="analytics-section"><div class="future-appointment-message">Your appointment is scheduled for <strong>${appointmentDate}</strong>.<br>Live status will be available on the day of your appointment.</div></div>`;
+            }
+
+            const fullCardHTML = `
+                <div class="appointment-summary">
+                    <img src="${appointmentData.img}" alt="${appointmentData.doctor}">
+                    <div>
+                        <h3>${appointmentData.doctor}</h3>
+                        <p>${appointmentData.specialty}</p>
+                        <p><strong>Patient:</strong> ${appointmentData.patientName}</p>
+                        <p><strong>Date:</strong> ${appointmentData.date} ${appointmentData.time}</p>
+                    </div>
+                </div>
+                ${analyticsHTML}`;
+            
+            statusCard.innerHTML = fullCardHTML;
+
+            const countdownElement = document.getElementById('countdown-timer');
+            if (countdownElement) {
+                let durationInSeconds = estimatedWaitMinutes * 60;
+
+                const updateDisplay = () => {
+                    let minutes = Math.floor(durationInSeconds / 60);
+                    let seconds = durationInSeconds % 60;
+
+                    minutes = minutes < 10 ? "0" + minutes : minutes;
+                    seconds = seconds < 10 ? "0" + seconds : seconds;
+
+                    countdownElement.textContent = `${minutes}:${seconds}`;
+                };
+                
+                updateDisplay();
+                
+                const timerInterval = setInterval(function() {
+                    if (durationInSeconds > 0) {
+                        durationInSeconds--;
+                        updateDisplay();
+                    } else {
+                        clearInterval(timerInterval);
+                    }
+                }, 1000);
+            }
+        });
+    </script>
+</body>
+</html>

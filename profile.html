@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | Paradox Hospitals</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #201a4e;
+            --primary-light: #8b60ed;
+            --secondary-color: #f3f4f6;
+            --text-dark: #1e293b;
+            --text-light: #64748b;
+            --background-light: #ffffff;
+            --border-color: #e2e8f0;
+            --font-family: 'Poppins', 'Segoe UI', sans-serif;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.07);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: var(--font-family); }
+        body { background-color: #f9fafc; color: var(--text-dark); line-height: 1.6; }
+        a { text-decoration: none; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        .header { display: flex; justify-content: space-between; align-items: center; background: linear-gradient(to left, #8b60ed, #c3adf8); padding: 20px 60px; }
+        .logo img { height: 140px; width: 250px; }
+        #logout-btn { background-color: var(--primary-color); padding: 10px 20px; border-radius: 6px; font-weight: bold; color: #fff; border: none; cursor: pointer; transition: 0.3s ease; }
+        #logout-btn:hover { background-color: #3a2d80; }
+
+        .main-nav { background-color: var(--background-light); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05); padding: 15px 0; }
+        .main-nav .container { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 30px; }
+        .main-nav a { color: var(--text-dark); font-weight: 600; padding: 8px 12px; border-radius: 6px; transition: all 0.3s ease; }
+        .main-nav a:hover, .main-nav a.active { background-color: var(--primary-color); color: white; }
+
+        /* --- NEW DASHBOARD LAYOUT --- */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .dashboard-card {
+            background: var(--background-light);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            min-height: 400px;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+        .card-header i {
+            font-size: 24px;
+            color: var(--primary-light);
+        }
+        .card-header h2 {
+            font-size: 22px;
+            color: var(--primary-color);
+        }
+
+        .card-content {
+            flex-grow: 1;
+            overflow-y: auto;
+            max-height: 500px; /* Adjust as needed */
+        }
+        
+        .placeholder-message {
+            text-align: center;
+            padding: 50px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-light);
+        }
+        .placeholder-message i { font-size: 40px; margin-bottom: 15px; }
+
+        .item-card {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: var(--secondary-color);
+            margin-bottom: 15px;
+        }
+        .item-main-content { display: flex; align-items: center; gap: 15px; flex-grow: 1; }
+        .item-card img { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; }
+        .item-info h3 { font-size: 16px; font-weight: 600; color: var(--text-dark); margin-bottom: 3px; }
+        .item-info p { font-weight: 500; margin: 0; font-size: 14px; color: var(--text-light); }
+        
+        .status-btn {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            flex-shrink: 0;
+        }
+        .status-btn:hover { background-color: #3a2d80; }
+        .status-btn:disabled { background-color: var(--text-light); cursor: not-allowed; opacity: 0.7; }
+
+        .order-status-details {
+            display: none;
+            width: 100%;
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #fff;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+        .order-status-details h4 { margin-bottom: 10px; font-size: 15px; }
+        .order-status-details p { font-size: 14px; margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo"><a href="home.html"><img src="paradox-logo.png" alt="Paradox Logo"></a></div>
+        <div class="user-nav"><button id="logout-btn">Log Out</button></div>
+    </header>
+
+    <nav class="main-nav">
+        <div class="container">
+            <a href="home.html">Main Page</a>
+            <a href="hospital.html">Home</a>
+            <a href="book.html">Book Appointment</a>
+            <a href="blueprint.html">Hospital Blue Print</a>
+            <a href="select-doctor-video.html">Video Consultancy</a>
+            <a href="food.html">Order Food</a>
+            <a href="profile.html" class="active">My Profile</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="dashboard-grid">
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    <h2>My Appointments</h2>
+                </div>
+                <div id="appointments" class="card-content"></div>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <i class="fa-solid fa-video"></i>
+                    <h2>My Video Consultations</h2>
+                </div>
+                <div id="consultations" class="card-content"></div>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <i class="fa-solid fa-utensils"></i>
+                    <h2>My Orders</h2>
+                </div>
+                <div id="orders" class="card-content"></div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.getElementById('logout-btn').addEventListener('click', () => { sessionStorage.clear(); window.location.href = 'signin.html'; });
+
+            // --- DATE LOGIC ---
+            const today = new Date();
+            const todayFormatted = `${String(today.getDate()).padStart(2, '0')}-${String(today.getMonth() + 1).padStart(2, '0')}-${today.getFullYear()}`;
+
+            // --- APPOINTMENT & CONSULTATION LOGIC ---
+            const allBookings = JSON.parse(sessionStorage.getItem('appointments')) || [];
+            const physicalAppointments = allBookings.filter(app => app.type !== 'video');
+            const videoConsultations = allBookings.filter(app => app.type === 'video');
+            const appointmentsList = document.getElementById('appointments');
+            const consultationsList = document.getElementById('consultations');
+
+            function renderBookings(listElement, bookings, type) {
+                if (bookings.length === 0) {
+                    listElement.innerHTML = `<div class="placeholder-message"><i class="fa-solid fa-folder-open"></i><p>No ${type.toLowerCase()} found.</p></div>`;
+                    return;
+                }
+                listElement.innerHTML = '';
+                bookings.forEach((app, index) => {
+                    const isToday = app.date === todayFormatted;
+                    const card = document.createElement('div');
+                    card.classList.add('item-card');
+                    card.innerHTML = `
+                        <div class="item-main-content">
+                            <img src="${app.img}" alt="Dr. ${app.doctor}">
+                            <div class="item-info">
+                                <h3>Dr. ${app.doctor}</h3>
+                                <p>${app.specialty}</p>
+                                <p><strong>${app.date}</strong> at ${app.time}</p>
+                            </div>
+                        </div>
+                        <button class="status-btn" data-type="${type}" data-index="${index}" ${!isToday ? 'disabled' : ''}>
+                            ${isToday ? 'Check Status' : 'View on the Day'}
+                        </button>
+                    `;
+                    listElement.appendChild(card);
+                });
+            }
+
+            renderBookings(appointmentsList, physicalAppointments, 'Appointments');
+            renderBookings(consultationsList, videoConsultations, 'Video Consultations');
+
+            // --- FOOD ORDER LOGIC ---
+            const ordersList = document.getElementById('orders');
+            const allOrders = JSON.parse(sessionStorage.getItem('foodOrders')) || [];
+
+            if (allOrders.length === 0) {
+                ordersList.innerHTML = `<div class="placeholder-message"><i class="fa-solid fa-receipt"></i><p>You have no past orders.</p></div>`;
+            } else {
+                ordersList.innerHTML = '';
+                allOrders.reverse().forEach(order => {
+                    const card = document.createElement('div');
+                    card.classList.add('item-card');
+                    card.innerHTML = `
+                        <div class="item-main-content">
+                             <i class="fas fa-utensils fa-2x" style="color: var(--primary-light); margin: 0 10px;"></i>
+                            <div class="item-info">
+                                <h3>Order ID: ${order.id}</h3>
+                                <p><strong>Total:</strong> ₹${order.total} | <strong>Date:</strong> ${order.date}</p>
+                            </div>
+                        </div>
+                        <button class="status-btn" data-type="food" data-target="status-${order.id}">Check Status</button>
+                        <div class="order-status-details" id="status-${order.id}"></div>
+                    `;
+                    ordersList.appendChild(card);
+                });
+            }
+
+            // --- EVENT LISTENER FOR ALL STATUS BUTTONS ---
+            document.body.addEventListener('click', function(event) {
+                const button = event.target.closest('.status-btn');
+                if (!button || button.disabled) return;
+
+                const type = button.getAttribute('data-type');
+                
+                if (type === 'Appointments' || type === 'Video Consultations') {
+                    const index = parseInt(button.getAttribute('data-index'));
+                    const bookingData = (type === 'Appointments') ? physicalAppointments : videoConsultations;
+                    sessionStorage.setItem('selectedAppointment', JSON.stringify(bookingData[index]));
+                    window.location.href = 'status.html';
+                } else if (type === 'food') {
+                    const targetId = button.getAttribute('data-target');
+                    const statusDiv = document.getElementById(targetId);
+                    
+                    if (statusDiv.style.display === 'block') {
+                        statusDiv.style.display = 'none';
+                        button.textContent = 'Check Status';
+                    } else {
+                        const deliveryTime = new Date(Date.now() + (Math.floor(Math.random() * 21) + 20) * 60000);
+                        const timeString = deliveryTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+
+                        statusDiv.innerHTML = `
+                            <h4>Live Status</h4>
+                            <p><strong>Order Confirmed:</strong> <i class="fas fa-check-circle" style="color: green;"></i></p>
+                            <p><strong>In the Kitchen:</strong> <i class="fas fa-check-circle" style="color: green;"></i></p>
+                            <p><strong>Out for Delivery:</strong> <i class="fas fa-spinner fa-spin"></i></p>
+                            <p style="margin-top: 10px;"><strong>Estimated Delivery:</strong> ${timeString}</p>
+                        `;
+                        statusDiv.style.display = 'block';
+                        button.textContent = 'Hide Status';
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
